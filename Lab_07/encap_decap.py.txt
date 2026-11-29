@@ -1,0 +1,174 @@
+import zlib
+import struct
+from scapy.all import Ether, IP, TCP, Raw, hexdump, wrpcap
+
+# CONFIGURATION
+
+
+SRC_MAC = "00:11:22:33:44:55"
+DST_MAC = "AA:BB:CC:DD:EE:FF"
+
+SRC_IP = "192.168.1.10"
+DST_IP = "192.168.1.20"
+
+SRC_PORT = 5000
+DST_PORT = 80
+
+ISN = 1000
+MAX_SEG_SIZE = 15
+
+MESSAGE = b"Cyber Security Engineering"
+
+# STEP 1: APPLICATION LAYER - SEGMENTATION
+
+print("\n========== APPLICATION LAYER ==========")
+
+print("Original Message:", MESSAGE.decode())
+print("Total Data Size:", len(MESSAGE), "bytes")
+
+data_units = []
+
+for start in range(0, len(MESSAGE), MAX_SEG_SIZE):
+    chunk = MESSAGE[start:start + MAX_SEG_SIZE]
+    sequence = ISN + start
+    data_units.append({
+        "chunk": chunk,
+        "seq": sequence
+    })
+
+print("\nTotal Segments:", len(data_units))
+
+# STEP 2: ENCAPSULATION
+
+frames = []
+
+for i, unit in enumerate(data_units, start=1):
+    payload = unit["chunk"]
+    seq_num = unit["seq"]
+
+    print("\n" + "=" * 55)
+    print("CONSTRUCTING FRAME", i)
+    print("=" * 55)
+
+    # L7: Application Data
+    l7 = Raw(load=payload)
+    print("\n[L7] APPLICATION DATA")
+    print("Data:", payload.decode())
+    print("Size:", len(payload), "bytes")
+
+    # L4: TCP SEGMENT
+    l4 = TCP(sport=SRC_PORT, dport=DST_PORT, seq=seq_num, flags="PA") / l7
+    tcp_bytes = bytes(l4)
+
+    print("\n[L4] TCP SEGMENT")
+    print("Source Port:", SRC_PORT)
+    print("Destination Port:", DST_PORT)
+    print("Sequence Number:", seq_num)
+    print("TCP Header: 20 bytes")
+    print("Total TCP Segment:", len(tcp_bytes), "bytes")
+
+    # L3: IP PACKET
+    l3 = IP(src=SRC_IP, dst=DST_IP) / l4
+    ip_bytes = bytes(l3)
+
+    print("\n[L3] IP PACKET")
+    print("Source IP:", SRC_IP)
+    print("Destination IP:", DST_IP)
+    print("IP Header: 20 bytes")
+    print("Total IP Packet:", len(ip_bytes), "bytes")
+
+    # L2: ETHERNET FRAME
+    l2 = Ether(src=SRC_MAC, dst=DST_MAC) / l3
+    ethernet_bytes = bytes(l2)
+
+    print("\n[L2] ETHERNET FRAME")
+    print("Source MAC:", SRC_MAC)
+    print("Destination MAC:", DST_MAC)
+    print("Ethernet Header: 14 bytes")
+    print("Frame without FCS:", len(ethernet_bytes), "bytes")
+
+    # FCS: CRC-32
+    crc_value = zlib.crc32(ethernet_bytes) & 0xffffffff
+    fcs_bytes = struct.pack("!I", crc_value)
+
+    # Complete Ethernet Frame
+    wire_frame = ethernet_bytes + fcs_bytes
+    frames.append(wire_frame)
+
+    print("FCS:", fcs_bytes.hex())
+    print("FCS Size: 4 bytes")
+    print("\nTOTAL FRAME SIZE:", len(wire_frame), "bytes")
+
+    print("\nHEX DUMP:")
+    hexdump(wire_frame)
+
+# SAVE TO PCAP FOR WIRESHARK
+
+print("\n" + "=" * 55)
+print("SAVING PACKETS FOR WIRESHARK")
+print("=" * 55)
+pcap_filename = "lab7_3_frames.pcap"
+wrpcap(pcap_filename, frames)
+print(f"[+] Successfully saved to {pcap_filename}")
+
+# STEP 3: DECAPSULATION & REASSEMBLY
+
+print("\n" + "=" * 55)
+print("SERVER SIDE: DECAPSULATION")
+print("=" * 55)
+
+reassembled_message = b""
+
+for i, raw_wire in enumerate(frames, start=1):
+    print("\nProcessing Frame:", i)
+
+    # Remove and verify FCS
+    frame_body = raw_wire[:-4]
+    received_fcs = raw_wire[-4:]
+    calculated_fcs = struct.pack("!I", zlib.crc32(frame_body) & 0xffffffff)
+
+    if received_fcs != calculated_fcs:
+        print("FCS Verification Failed!")
+        continue
+    print("FCS Verification: SUCCESS")
+
+    # L2: Ethernet Decapsulation
+    eth_layer = Ether(frame_body)
+    print("\n[L2] ETHERNET")
+    print("Destination MAC:", eth_layer.dst)
+    if eth_layer.dst.lower() != DST_MAC.lower():
+        print("Wrong MAC Address!")
+        continue
+
+    # L3: IP Decapsulation
+    ip_layer = eth_layer[IP]
+    print("\n[L3] IP")
+    print("Destination IP:", ip_layer.dst)
+    if ip_layer.dst != DST_IP:
+        print("Wrong IP Address!")
+        continue
+
+    # L4: TCP Decapsulation
+    tcp_layer = ip_layer[TCP]
+    print("\n[L4] TCP")
+    print("Destination Port:", tcp_layer.dport)
+    print("Sequence Number:", tcp_layer.seq)
+    if tcp_layer.dport != DST_PORT:
+        print("Wrong Destination Port!")
+        continue
+
+    # L7: Extract Application Data
+    app_chunk = tcp_layer[Raw].load
+    print("\n[L7] EXTRACTED DATA")
+    print("Data:", app_chunk.decode())
+
+    # Reassemble the message
+    reassembled_message += app_chunk
+
+# FINAL RESULT
+
+print("\n" + "=" * 55)
+print("FINAL REASSEMBLY RESULT")
+print("=" * 55)
+print("Reassembled Message:", reassembled_message.decode())
+print("Total Bytes:", len(reassembled_message))
