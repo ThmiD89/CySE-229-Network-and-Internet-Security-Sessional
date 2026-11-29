@@ -1,4 +1,4 @@
-# 🛡️ SiteWatch — Website Security & Certificate Analyzer
+#  SiteWatch — Website Security & Certificate Analyzer
 
 SiteWatch is a modular website **security configuration assessment** tool. Give it a domain or URL and it passively inspects the publicly observable **DNS, TLS and HTTP/HTTPS** settings, then turns the observations into an evidence-based report with a **0–100 score, a letter grade, severity-rated findings and mitigation plans**.
 
@@ -10,7 +10,7 @@ SiteWatch is a modular website **security configuration assessment** tool. Give 
 
 ---
 
-## 📑 Table of Contents
+##  Table of Contents
 
 - [Why SiteWatch?](#-why-sitewatch)
 - [Features](#-features)
@@ -29,7 +29,7 @@ SiteWatch is a modular website **security configuration assessment** tool. Give 
 
 ---
 
-## 🎯 Why SiteWatch?
+##  Why SiteWatch?
 
 Website security checks are usually scattered across different tools: one for TLS certificates, one for DNS records, one for HTTP headers. Each uses its own terminology, which makes problems easy to miss and hard to explain to non-specialists.
 
@@ -37,7 +37,7 @@ SiteWatch brings these checks into **one consolidated, evidence-based report**, 
 
 ---
 
-## ✨ Features
+##  Features
 
 | Analyzer | What it checks |
 | --- | --- |
@@ -48,19 +48,19 @@ SiteWatch brings these checks into **one consolidated, evidence-based report**, 
 
 **Platform features**
 
-- 🔐 User accounts with login and registration
-- 🔎 Single-target and **bulk scanning** (up to 20 sites per job, paste or CSV import)
-- 📊 Dashboard with score ring, severity breakdown and 7-day scan activity
-- 🕸️ **Attack Surface Graph** that visualizes DNS / TLS / HTTP / Compliance results per target
-- 🧩 Server banner correlation against NVD CPE data
-- 🗂️ Scan history with one-click **HTML, PDF and JSON** exports
-- ⏰ Optional recurring scans
-- 🔔 Slack / Discord webhook alerts for high and critical findings
-- 🧾 Every finding includes **observed evidence**, a **mitigation plan** and reference links
+-  User accounts with login and registration
+-  Single-target and **bulk scanning** (up to 20 sites per job, paste or CSV import)
+-  Dashboard with score ring, severity breakdown and 7-day scan activity
+-  **Attack Surface Graph** that visualizes DNS / TLS / HTTP / Compliance results per target
+-  Server banner correlation against NVD CPE data
+-  Scan history with one-click **HTML, PDF and JSON** exports
+-  Optional recurring scans
+-  Slack / Discord webhook alerts for high and critical findings
+-  Every finding includes **observed evidence**, a **mitigation plan** and reference links
 
 ---
 
-## 🖼️ Screenshots
+##  Screenshots
 
 ### Authentication
 
@@ -175,7 +175,7 @@ The score starts at **100** and deducts points per finding:
 
 ---
 
-## 🧰 Tech Stack
+##  Tech Stack
 
 | Purpose | Technology |
 | --- | --- |
@@ -194,7 +194,7 @@ The score starts at **100** and deducts points per finding:
 
 ---
 
-## 🚀 Getting Started
+##  Getting Started
 
 ### Prerequisites
 
@@ -253,7 +253,7 @@ docker-compose up --build
 
 ---
 
-## 🕹️ Usage
+##  Usage
 
 1. **Register** an account and **sign in**. Email verification is not enabled yet.
 2. On the **Dashboard**, enter a public domain or URL (e.g. `https://example.com/`).
@@ -275,7 +275,7 @@ curl -X POST http://localhost:8000/api/v1/analyze \
 
 ---
 
-## 📈 Sample Results
+##  Sample Results
 
 Passive scans run during development:
 
@@ -290,7 +290,7 @@ Typical findings include missing clickjacking protection (no `X-Frame-Options` /
 
 ---
 
-## 🧪 Testing
+##  Testing
 
 ```bash
 pytest
@@ -300,7 +300,7 @@ The test plan covers input validation, certificate expiry and hostname mismatch,
 
 ---
 
-## ⚠️ Limitations
+##  Limitations
 
 - SiteWatch is a **configuration assessment** tool, **not** a penetration-testing platform. It does not test for SQL injection, XSS, CSRF, authentication bypass or access-control flaws.
 - DNSSEC record detection is not full cryptographic validation.
@@ -312,7 +312,7 @@ The test plan covers input validation, certificate expiry and hostname mismatch,
 
 ---
 
-## 🔒 Responsible Use
+##  Responsible Use
 
 SiteWatch sends network requests to the target. **Only scan domains you own or have explicit permission to assess.** Keep scan frequency reasonable. The author(s) accept no responsibility for misuse.
 
@@ -320,7 +320,7 @@ The tool validates targets and guards against SSRF by rejecting loopback, privat
 
 ---
 
-## 🔮 Future Work
+##  Future Work
 
 - Authenticated assessment profiles with owner-supplied test accounts
 - Stronger DNSSEC validation using a validating resolver or full chain-of-trust check
@@ -331,7 +331,7 @@ The tool validates targets and guards against SSRF by rejecting loopback, privat
 
 ---
 
-## 👥 Team
+##  Team
 
 | Name | Role |
 | --- | --- |
@@ -343,7 +343,7 @@ Submitted to **Md Masud Rana**, Lecturer, Department of Cyber Security Engineeri
 
 ---
 
-## 📄 License
+##  License
 
 <!-- EDIT: choose a license (e.g. MIT) and add a LICENSE file, or remove this section -->
 This project was developed for academic purposes.
